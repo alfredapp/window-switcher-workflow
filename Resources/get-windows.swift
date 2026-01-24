@@ -19,7 +19,7 @@ let windowList: CFArray? = CGWindowListCopyWindowInfo(
 guard let windows = windowList as? [[String: Any]] else { fatalError("Unable to get window list") }
 
 // Populate items
-let sfItems: [ScriptFilterItem] = windows.compactMap { dict in
+var sfItems: [ScriptFilterItem] = windows.compactMap { dict in
   guard
     dict["kCGWindowLayer"] as? Int == 0,
     let appRawName = dict["kCGWindowOwnerName"] as? String,
@@ -50,6 +50,12 @@ let sfItems: [ScriptFilterItem] = windows.compactMap { dict in
     icon: ["type": "fileicon", "path": appPath],
     match: "\(windowName) \(appName)"
   )
+}
+
+// Move the focused (frontmost) window to the bottom so the next window is first.
+if sfItems.count > 1 {
+  let focusedWindow = sfItems.removeFirst()
+  sfItems.append(focusedWindow)
 }
 
 // Fallback if no valid items
